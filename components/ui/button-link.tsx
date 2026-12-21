@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Link } from "next-view-transitions";
 import { ArrowUpRight } from "lucide-react";
 
+import { HashLink } from "@/components/ui/hash-link";
 import { cn } from "@/utils/cn";
 
 type ButtonLinkVariant =
@@ -16,6 +16,7 @@ type ButtonLinkProps = {
   variant?: ButtonLinkVariant;
   showArrow?: boolean;
   ariaLabel?: string;
+  onClick?: () => void;
 };
 
 const variantClasses: Record<ButtonLinkVariant, string> = {
@@ -36,6 +37,7 @@ export function ButtonLink({
   variant = "primary",
   showArrow = false,
   ariaLabel,
+  onClick,
 }: ButtonLinkProps) {
   const classes = cn(
     "glass-interactive group min-h-12 items-center justify-center gap-3 rounded-full border px-6 py-3 text-[0.72rem] font-semibold uppercase tracking-[0.13em] backdrop-blur-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-terracotta",
@@ -58,33 +60,19 @@ export function ButtonLink({
     </>
   );
 
-  // Los anclas dentro de la misma página ("#contacto") van con
-  // un <a> común: así el navegador hace el scroll directo, sin
-  // pasar por el router ni por la view transition.
-  if (href.startsWith("#")) {
-    return (
-      <a
-        aria-label={ariaLabel}
-        className={classes}
-        href={href}
-      >
-        {content}
-      </a>
-    );
-  }
-
   return (
     // Sin "inline-flex" en classes a propósito: cn() no resuelve
     // conflictos de Tailwind, así que un display fijo acá
     // pisaría un "hidden"/"flex" responsivo pasado por
     // className. Cada caller define su propio display
     // (ver app/not-found.tsx, app/error.tsx, services-section.tsx).
-    <Link
+    <HashLink
       aria-label={ariaLabel}
       className={classes}
       href={href}
+      onClick={onClick}
     >
       {content}
-    </Link>
+    </HashLink>
   );
 }

@@ -553,6 +553,12 @@ export function applyBimMaterialFinish(
     string,
     MaterialFinish
   >,
+  ghost?: {
+    /** Opacidad elegida en el visor (0 a 1). */
+    opacity: number;
+    /** Opacidad propia del material en el modelo. */
+    originalOpacity: number;
+  },
 ) {
   if (
     "isLodMaterial" in material &&
@@ -577,6 +583,18 @@ export function applyBimMaterialFinish(
   const overrideFinish = colorKey
     ? materialOverrides?.[colorKey]
     : undefined;
+
+  /*
+   * Un material atenuado llega con la opacidad del control
+   * ya aplicada. Se clasifica con la suya propia: si no,
+   * cualquier cosa atenuada pasaba por vidrio.
+   */
+  if (ghost) {
+    finishableMaterial.opacity =
+      ghost.originalOpacity;
+    finishableMaterial.transparent =
+      ghost.originalOpacity < 1;
+  }
 
   const profile =
     overrideFinish &&
@@ -613,6 +631,23 @@ export function applyBimMaterialFinish(
 
   if (profile.doubleSided) {
     finishableMaterial.side = DoubleSide;
+  }
+
+  if (ghost) {
+    const opacity = Math.min(
+      ghost.opacity,
+      finishableMaterial.opacity,
+    );
+
+    finishableMaterial.opacity = opacity;
+    finishableMaterial.transparent =
+      opacity < 1;
+    finishableMaterial.depthWrite =
+      opacity >= 0.85;
+
+    if (opacity < 0.85) {
+      finishableMaterial.side = DoubleSide;
+    }
   }
 
   finishableMaterial.needsUpdate = true;

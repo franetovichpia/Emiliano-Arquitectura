@@ -109,10 +109,13 @@ type MovementButtonProps = {
 
 /*
  * Color con el que se resalta lo seleccionado
- * en modo "Transparentar", para que se distinga
+ * en modo "Opacidad", para que se distinga
  * claramente sobre el resto del modelo atenuado.
  */
 const GHOST_HIGHLIGHT_COLOR = "#3fb6ff";
+
+/** Opacidad inicial de lo no seleccionado. */
+const DEFAULT_GHOST_OPACITY = 0.16;
 
 const navigationByKey: Record<
   string,
@@ -219,7 +222,7 @@ export function BimViewer({
     useState<VisibilityMode>("ghost");
 
   const [ghostOpacity, setGhostOpacity] =
-    useState(0.16);
+    useState(DEFAULT_GHOST_OPACITY);
 
   const [
     isMaterialsPanelOpen,
@@ -540,11 +543,42 @@ export function BimViewer({
         "/workers/fragments-worker.mjs",
       );
 
+      /*
+       * Opacidades que ya eligió el usuario en el visor y
+       * opacidad propia de cada color del modelo: permiten
+       * reconocer un material atenuado y no confundirlo
+       * con un vidrio.
+       */
+      const usedGhostOpacities =
+        new Set<number>();
+
+      const originalOpacityByColor =
+        new Map<string, number>();
+
       fragments.core.models.materials.list.onItemSet.add(
         ({ value: material }) => {
+          const { color, opacity } =
+            material as {
+              color?: { getHexString(): string };
+              opacity: number;
+            };
+
+          const originalOpacity =
+            color &&
+            usedGhostOpacities.has(opacity)
+              ? originalOpacityByColor.get(
+                  color
+                    .getHexString()
+                    .toLowerCase(),
+                )
+              : undefined;
+
           applyBimMaterialFinish(
             material,
             materialOverrides,
+            originalOpacity === undefined
+              ? undefined
+              : { opacity, originalOpacity },
           );
         },
       );
@@ -1062,6 +1096,13 @@ export function BimViewer({
         },
       );
 
+      for (const group of materialGroups) {
+        originalOpacityByColor.set(
+          group.hex,
+          group.definition.opacity ?? 1,
+        );
+      }
+
       setAvailableMaterialColors(
         new Set(
           materialGroups.map((group) => group.hex),
@@ -1128,7 +1169,7 @@ export function BimViewer({
        * selección (igual que "Restaurar vista general"),
        * porque si no puede quedar fuera de cuadro.
        */
-      applySelectionRef.current = async (
+      const applySelection: ApplySelectionFunction = async (
         categories,
         materialKeys,
         mode,
@@ -1154,10 +1195,7 @@ export function BimViewer({
 
         if (matchSet.size === 0) {
           await loadedModel.resetVisible();
-          await loadedModel.resetOpacity(
-            undefined,
-          );
-          await loadedModel.resetColor(
+          await loadedModel.resetHighlight(
             undefined,
           );
 
@@ -1183,10 +1221,7 @@ export function BimViewer({
         );
 
         if (mode === "hide") {
-          await loadedModel.resetOpacity(
-            undefined,
-          );
-          await loadedModel.resetColor(
+          await loadedModel.resetHighlight(
             undefined,
           );
 
@@ -1219,6 +1254,8 @@ export function BimViewer({
          * original (por si venía resaltado de una
          * selección anterior) y se atenúa.
          */
+        usedGhostOpacities.add(ghostOpacityValue);
+
         await loadedModel.resetColor(restIds);
         await loadedModel.setOpacity(
           restIds,
@@ -1240,6 +1277,46 @@ export function BimViewer({
         await loadedModel.resetOpacity(matchIds);
 
         await fragments.core.update(true);
+      };
+
+      /*
+       * Cada cambio son varios pasos asíncronos en el
+       * worker. Al arrastrar el control se disparaban
+       * muchos a la vez y uno viejo podía terminar
+       * después de "Limpiar selección", dejando el modelo
+       * atenuado. Ahora van de a uno y, si se acumulan,
+       * solo se aplica el último.
+       */
+      let pendingSelection:
+        | Parameters<ApplySelectionFunction>
+        | null = null;
+
+      let selectionRun: Promise<void> | null =
+        null;
+
+      applySelectionRef.current = (...args) => {
+        pendingSelection = args;
+
+        selectionRun ??= (async () => {
+          try {
+            while (
+              pendingSelection &&
+              !disposed
+            ) {
+              const next = pendingSelection;
+              pendingSelection = null;
+              await applySelection(...next);
+            }
+          } catch (error) {
+            if (!disposed) {
+              throw error;
+            }
+          } finally {
+            selectionRun = null;
+          }
+        })();
+
+        return selectionRun;
       };
 
       if (modelItemIds.length > 0) {
@@ -1676,6 +1753,32 @@ export function BimViewer({
     await resetViewRef.current?.();
   };
 
+  /*
+   * Botón de restablecer: además de la cámara, vuelve a
+   * los materiales originales y a la opacidad inicial.
+   */
+  const handleResetAll = async () => {
+    const hadSelection =
+      selectedCategories.size > 0 ||
+      selectedMaterialKeys.size > 0;
+
+    setSelectedCategories(new Set());
+    setSelectedMaterialKeys(new Set());
+    setVisibilityMode("ghost");
+    setGhostOpacity(DEFAULT_GHOST_OPACITY);
+
+    if (hadSelection) {
+      await applySelectionRef.current?.(
+        new Set(),
+        new Set(),
+        "ghost",
+        DEFAULT_GHOST_OPACITY,
+      );
+    }
+
+    await handleResetView();
+  };
+
   const handleNavigate = (
     action: NavigationAction,
   ) => {
@@ -1727,12 +1830,13 @@ export function BimViewer({
   const handleClearSelection = () => {
     setSelectedCategories(new Set());
     setSelectedMaterialKeys(new Set());
+    setGhostOpacity(DEFAULT_GHOST_OPACITY);
 
     void applySelectionRef.current?.(
       new Set(),
       new Set(),
       visibilityMode,
-      ghostOpacity,
+      DEFAULT_GHOST_OPACITY,
     );
   };
 
@@ -1954,7 +2058,7 @@ export function BimViewer({
                 }
                 type="button"
               >
-                Transparentar
+                Opacidad
               </button>
 
               <button
@@ -1999,7 +2103,7 @@ export function BimViewer({
                 className="shrink-0 text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-white/45"
                 htmlFor="ghost-opacity-range-materials"
               >
-                Transparencia
+                Opacidad
               </label>
 
               <input
@@ -2080,7 +2184,7 @@ export function BimViewer({
                       }}
                     />
 
-                    <span className="truncate">
+                    <span className="min-w-0 flex-1 break-words">
                       {getMaterialDisplayName(
                         material,
                         materialOverrides,
@@ -2308,11 +2412,13 @@ export function BimViewer({
               </button>
 
               <button
-                aria-label="Restaurar vista general"
+                aria-label="Restablecer vista, opacidad y materiales"
                 className="glass-interactive grid size-11 place-items-center rounded-full border border-white/15 bg-[#071d31]/80 text-white shadow-[0_1rem_3rem_rgb(0_0_0/0.24)] backdrop-blur-2xl disabled:cursor-not-allowed disabled:opacity-40"
                 disabled={navigationDisabled}
-                onClick={handleResetView}
-                title="Vista general"
+                onClick={() =>
+                  void handleResetAll()
+                }
+                title="Restablecer vista, opacidad y materiales"
                 type="button"
               >
                 <RotateCcw
@@ -2589,7 +2695,7 @@ export function BimViewer({
                 }
                 type="button"
               >
-                Transparentar
+                Opacidad
               </button>
 
               <button
@@ -2634,7 +2740,7 @@ export function BimViewer({
                 className="shrink-0 text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-white/45"
                 htmlFor="ghost-opacity-range-properties"
               >
-                Transparencia
+                Opacidad
               </label>
 
               <input
@@ -2679,7 +2785,7 @@ export function BimViewer({
                 return (
                   <button
                     className={cn(
-                      "group relative flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-white/[0.08]",
+                      "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-white/[0.08]",
                       checked
                         ? "bg-white/[0.1] text-white"
                         : "text-white/70",
@@ -2710,22 +2816,19 @@ export function BimViewer({
                       ) : null}
                     </span>
 
-                    <span className="truncate">
+                    <span className="min-w-0 flex-1 break-words">
                       {category}
-                    </span>
 
-                    {progressEntry ? (
-                      <span
-                        className="pointer-events-none absolute left-full top-1/2 z-10 ml-2 w-max max-w-[11rem] -translate-y-1/2 rounded-lg border border-white/15 bg-[#0b2434] px-2.5 py-1.5 text-[0.62rem] font-semibold normal-case tracking-normal text-white opacity-0 shadow-[0_0.75rem_2rem_rgb(0_0_0/0.35)] transition-opacity duration-150 group-hover:opacity-100"
-                        role="status"
-                      >
-                        Avance de obra:{" "}
-                        {
-                          progressEntry.actualPercentage
-                        }
-                        %
-                      </span>
-                    ) : null}
+                      {progressEntry ? (
+                        <span className="mt-0.5 block text-[0.62rem] text-white/55">
+                          Avance de obra:{" "}
+                          {
+                            progressEntry.actualPercentage
+                          }
+                          %
+                        </span>
+                      ) : null}
+                    </span>
                   </button>
                 );
               },

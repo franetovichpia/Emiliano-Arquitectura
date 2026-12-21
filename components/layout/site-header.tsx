@@ -1,6 +1,5 @@
 "use client";
 
-import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 import {
   Menu,
@@ -12,6 +11,7 @@ import {
 } from "react";
 
 import { ButtonLink } from "@/components/ui/button-link";
+import { HashLink } from "@/components/ui/hash-link";
 import { Container } from "@/app/container";
 import {
   communityNavigation,
@@ -44,7 +44,7 @@ export function SiteHeader() {
       }
     : {
         label: "Solicitar proyecto",
-        href: "/#contacto",
+        href: "/#formulario",
       };
 
   const mobileMenuTitle = isCommunityPage
@@ -125,14 +125,14 @@ export function SiteHeader() {
         >
           {/* Identidad */}
           <div className="flex shrink-0 items-center gap-3">
-            <Link
+            <HashLink
               className="group grid size-11 place-items-center rounded-xl border border-forest-deep/15 bg-white/40 font-serif text-lg text-forest-deep backdrop-blur-xl transition-colors duration-300 hover:border-terracotta/40 hover:bg-white/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
               href="/admin/login"
             >
               EGR
-            </Link>
+            </HashLink>
 
-            <Link
+            <HashLink
               aria-label="Emiliano Gabriel Rossotti, ir a la página principal"
               className="hidden leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta sm:block"
               href="/#inicio"
@@ -145,7 +145,7 @@ export function SiteHeader() {
               <span className="mt-1 block text-[0.62rem] uppercase tracking-[0.16em] text-forest-deep/55">
                 Rossotti
               </span>
-            </Link>
+            </HashLink>
           </div>
 
           {/* Navegación desktop */}
@@ -160,13 +160,13 @@ export function SiteHeader() {
             <ul className="flex items-center gap-0.5">
               {navigation.map((item) => (
                 <li key={item.href}>
-                  <Link
+                  <HashLink
                     className="relative rounded-full px-3 py-3 text-[0.63rem] font-medium uppercase tracking-[0.11em] text-forest-deep/65 transition-colors duration-300 after:absolute after:bottom-2 after:left-3 after:h-px after:w-0 after:bg-terracotta after:transition-all after:duration-300 hover:text-forest-deep hover:after:w-[calc(100%-1.5rem)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
                     href={item.href}
                     onClick={closeMenu}
                   >
                     {item.label}
-                  </Link>
+                  </HashLink>
                 </li>
               ))}
             </ul>
@@ -239,13 +239,13 @@ export function SiteHeader() {
                     {mobileMenuTitle}
                   </p>
 
-                  <Link
+                  <HashLink
                     className="shrink-0 text-[0.55rem] uppercase tracking-[0.15em] text-ivory/35"
                     href="/admin/login"
                     onClick={closeMenu}
                   >
                     Emiliano Rossotti
-                  </Link>
+                  </HashLink>
                 </div>
 
                 <ul className="flex flex-col">
@@ -255,7 +255,7 @@ export function SiteHeader() {
                         className="border-b border-white/10 last:border-b-0"
                         key={item.href}
                       >
-                        <Link
+                        <HashLink
                           className="group flex items-center justify-between rounded-xl px-3 py-3.5 font-sans text-xl font-light tracking-[-0.025em] text-paper transition-colors duration-300 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage"
                           href={item.href}
                           onClick={closeMenu}
@@ -267,7 +267,7 @@ export function SiteHeader() {
                               index + 1,
                             ).padStart(2, "0")}
                           </span>
-                        </Link>
+                        </HashLink>
                       </li>
                     ),
                   )}
@@ -277,6 +277,7 @@ export function SiteHeader() {
                   <ButtonLink
                     className="flex min-h-11 w-full"
                     href={action.href}
+                    onClick={closeMenu}
                     showArrow
                   >
                     {action.label}

@@ -100,7 +100,17 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-button,
+/*
+ * En la capa base: fuera de una capa le ganaba a las clases
+ * de Tailwind (text-[...], font-semibold) y los botones salían
+ * a 16px, con textos que no entraban y se recortaban.
+ */
+@layer base {
+  button {
+    font: inherit;
+  }
+}
+
 input,
 textarea,
 select {

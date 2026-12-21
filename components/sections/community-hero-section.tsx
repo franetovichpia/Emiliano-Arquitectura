@@ -1,4 +1,4 @@
-import { Link } from "next-view-transitions";
+import { HashLink } from "@/components/ui/hash-link";
 import {
   ArrowDown,
   ArrowLeft,
@@ -31,7 +31,7 @@ export function CommunityHeroSection() {
         {/* Contenido */}
         <div className="lg:col-span-7">
           <Reveal>
-            <Link
+            <HashLink
               className="group inline-flex items-center gap-3 text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-blueprint-line transition-colors duration-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
               href="/"
             >
@@ -43,7 +43,7 @@ export function CommunityHeroSection() {
               />
 
               Volver al sitio principal
-            </Link>
+            </HashLink>
           </Reveal>
 
           <Reveal delay={0.08}>
@@ -75,7 +75,7 @@ export function CommunityHeroSection() {
 
           <Reveal delay={0.26}>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link
+              <HashLink
                 className="group inline-flex min-h-11 items-center gap-3 rounded-full border border-terracotta/40 bg-terracotta px-5 py-3 text-[0.62rem] font-semibold uppercase tracking-[0.15em] text-ink transition duration-300 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 href="#proyectos-integrativos"
               >
@@ -87,9 +87,9 @@ export function CommunityHeroSection() {
                   size={15}
                   strokeWidth={1.5}
                 />
-              </Link>
+              </HashLink>
 
-              <Link
+              <HashLink
                 className="group inline-flex min-h-11 items-center gap-3 rounded-full border border-white/15 bg-white/[0.06] px-5 py-3 text-[0.62rem] font-semibold uppercase tracking-[0.15em] text-ivory backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage"
                 href="/#contacto"
               >
@@ -101,7 +101,7 @@ export function CommunityHeroSection() {
                   size={15}
                   strokeWidth={1.5}
                 />
-              </Link>
+              </HashLink>
             </div>
           </Reveal>
         </div>

@@ -1,4 +1,4 @@
-import { Link } from "next-view-transitions";
+import { HashLink } from "@/components/ui/hash-link";
 import {
   ArrowUpRight,
   PanelsTopLeft,
@@ -73,7 +73,7 @@ export function SiteFooter() {
           <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
             {/* Identidad */}
             <div className="lg:col-span-5">
-              <Link
+              <HashLink
                 aria-label="Volver al inicio"
                 className="group inline-flex items-center gap-4 rounded-xl"
                 href="/#inicio"
@@ -91,7 +91,7 @@ export function SiteFooter() {
                     Arquitecto utopista
                   </span>
                 </span>
-              </Link>
+              </HashLink>
 
               <p className="mt-10 max-w-xl font-sans text-[clamp(1.45rem,2.5vw,2.6rem)] font-light leading-relaxed tracking-[-0.025em] text-paper">
                 Consultor en Proyectos Integrativos y Soberanos.
@@ -115,12 +115,12 @@ export function SiteFooter() {
                 <ul className="space-y-4">
                   {mainNavigation.map((item) => (
                     <li key={item.href}>
-                      <Link
+                      <HashLink
                         className="text-sm font-light text-ivory/55 transition-colors duration-300 hover:text-paper"
                         href={item.href}
                       >
                         {item.label}
-                      </Link>
+                      </HashLink>
                     </li>
                   ))}
                 </ul>
@@ -130,12 +130,12 @@ export function SiteFooter() {
                 <ul className="space-y-4">
                   {footerNavigation.map((item) => (
                     <li key={item.href}>
-                      <Link
+                      <HashLink
                         className="text-xs text-ivory/35 transition-colors duration-300 hover:text-sage"
                         href={item.href}
                       >
                         {item.label}
-                      </Link>
+                      </HashLink>
                     </li>
                   ))}
                 </ul>
@@ -155,7 +155,7 @@ export function SiteFooter() {
                     key={item.label}
                   >
                     {item.href ? (
-                      <Link
+                      <HashLink
                         aria-label={`Abrir ${item.label}`}
                         className="group flex items-center gap-4"
                         href={item.href}
@@ -182,7 +182,7 @@ export function SiteFooter() {
                           size={16}
                           strokeWidth={1.5}
                         />
-                      </Link>
+                      </HashLink>
                     ) : (
                       <div className="flex items-center gap-4">
                         <span className="grid size-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.05] text-sage">
@@ -228,19 +228,19 @@ export function SiteFooter() {
                 className="hidden h-3 w-px bg-white/15 sm:block"
               />
 
-              <Link
+              <HashLink
                 className="uppercase text-ivory/35 transition-colors duration-300 hover:text-sage"
                 href="/politica-privacidad"
               >
                 Política de privacidad
-              </Link>
+              </HashLink>
 
               <span
                 aria-hidden="true"
                 className="hidden h-3 w-px bg-white/15 sm:block"
               />
 
-              <Link
+              <HashLink
                 aria-label="Visitar el sitio de Novaire Studio"
                 className="group inline-flex items-center gap-2 uppercase text-ivory/35 transition-colors duration-300 hover:text-sage"
                 href="https://www.studionovaire.com/"
@@ -260,7 +260,7 @@ export function SiteFooter() {
                   size={13}
                   strokeWidth={1.6}
                 />
-              </Link>
+              </HashLink>
             </div>
           </div>
         </div>

@@ -1,4 +1,3 @@
-import { Link } from "next-view-transitions";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -8,6 +7,7 @@ import {
 } from "lucide-react";
 
 import { ArchitecturalBlueprint } from "@/components/ui/architectural-blueprint";
+import { HashLink } from "@/components/ui/hash-link";
 import { Container } from "@/app/container";
 
 const decisions = [
@@ -17,7 +17,7 @@ const decisions = [
     title: "Solicitar un proyecto privado",
     description:
       "Proyecto, dirección de obra, documentación técnica y consultoría BIM.",
-    href: "#proyectos-profesionales",
+    href: "#formulario",
     icon: Building2,
     variant: "construction",
   },
@@ -88,7 +88,7 @@ export function HeroSection() {
             </p>
           </div>
 
-          <Link
+          <HashLink
             className="group mt-7 inline-flex items-center gap-3 text-[0.58rem] font-semibold uppercase tracking-[0.17em] text-blueprint-line transition-colors duration-300 hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-4 focus-visible:ring-offset-blueprint-deep"
             href="#sobre-mi"
           >
@@ -100,7 +100,7 @@ export function HeroSection() {
               size={15}
               strokeWidth={1.5}
             />
-          </Link>
+          </HashLink>
         </div>
 
         {/* Selector */}
@@ -132,7 +132,7 @@ export function HeroSection() {
                   decision.variant === "construction";
 
                 return (
-                  <Link
+                  <HashLink
                     aria-label={decision.title}
                     className={
                       isConstruction
@@ -201,7 +201,7 @@ export function HeroSection() {
                         />
                       </span>
                     </div>
-                  </Link>
+                  </HashLink>
                 );
               })}
             </div>

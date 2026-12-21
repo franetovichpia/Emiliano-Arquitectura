@@ -252,7 +252,7 @@ export function ConstructionProgressChart({
               className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
               key={entry.id}
             >
-              <p className="mb-3 truncate text-center text-xs font-semibold uppercase tracking-[0.08em] text-white/80">
+              <p className="mb-3 break-words text-center text-xs font-semibold uppercase tracking-[0.08em] text-white/80">
                 {entry.stageName}
               </p>
 

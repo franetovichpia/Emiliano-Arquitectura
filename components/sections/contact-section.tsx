@@ -106,7 +106,12 @@ export function ContactSection() {
             delay={0.12}
             distance={32}
           >
-            <ContactForm />
+            <div
+              className="scroll-mt-28"
+              id="formulario"
+            >
+              <ContactForm />
+            </div>
           </Reveal>
         </div>
       </Container>
